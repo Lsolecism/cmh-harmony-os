@@ -1,0 +1,44 @@
+{
+  "routerMap": [
+    {
+      "name": "MainPage",
+      "pageSourceFile": "src/main/ets/pages/MainPage.ets",
+      "buildFunction": "MainPageBuilder",
+      "data": {
+        "description" : "this is MainPage"
+      }
+    },
+    {
+      "name": "MeetingPage",
+      "pageSourceFile": "src/main/ets/pages/MeetingPage.ets",
+      "buildFunction": "MeetingPageBuilder",
+      "data": {
+        "description" : "this is MeetingPage"
+      }
+    },
+    {
+      "name": "MeetingShowPage",
+      "pageSourceFile": "src/main/ets/pages/MeetingShowPage.ets",
+      "buildFunction": "MeetingShowPageBuilder",
+      "data": {
+        "description" : "this is MeetingDetailPage"
+      }
+    },
+    {
+      "name":"TrendPage",
+      "pageSourceFile": "src/main/ets/pages/TrendPage.ets",
+      "buildFunction": "TrendPageBuilder",
+      "data": {
+        "description" : "this is TrendPage"
+      }
+    },
+    {
+      "name":"CoursePage",
+      "pageSourceFile": "src/main/ets/pages/CoursePage.ets",
+      "buildFunction": "CoursePageBuilder",
+      "data": {
+        "description" : "this is CoursePage"
+      }
+    }
+  ]
+}
