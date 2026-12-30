@@ -1,10 +1,8 @@
 import { http } from "@kit.NetworkKit";
 import { OSSDTO, Response, UserInfo } from "../common/types/type";
 import Client, { RequestError } from '@aliyun/oss';
-import { fileIo } from '@kit.CoreFileKit';
+import { fileIo, picker } from '@kit.CoreFileKit';
 import { JSON } from "@kit.ArkTS";
-import { picker } from "@kit.CoreFileKit";
-import fs from '@ohos.file.fs';
 import { promptAction } from "@kit.ArkUI";
 
 
@@ -81,9 +79,8 @@ export struct InfoSettingDialog{
     this.userInfoGet();
   }
   //上传图片到OSS
-  async uploadToOSS(arr:string[]){
+  async uploadToOSS(arr: string[]): Promise<void> {
     console.info('arr: ', arr)
-    const file =fs.openSync(arr[0], fs.OpenMode.READ_ONLY)
     const client = new Client({
       accessKeyId: this.OSSDTO.accessKeyId,
       accessKeySecret: this.OSSDTO.accessKeySecret,
@@ -94,8 +91,12 @@ export struct InfoSettingDialog{
     const key = arr[1];
     console.info('oss client: ', client);
     // 超时的问题，待解决现在是可以上传但是无法回复我url
-    await client.putObject({ bucket, key, data: file, });
-    await fileIo.close(file);
+    const file: fileIo.File = await fileIo.open(arr[0], fileIo.OpenMode.READ_ONLY);
+    try {
+      await client.putObject({ bucket, key, data: file, });
+    } finally {
+      await fileIo.close(file);
+    }
     this.newAvatarUrl = `https://sealand.oss-cn-beijing.aliyuncs.com/${key}`
   }
   // 提取图片的函数
@@ -115,12 +116,7 @@ export struct InfoSettingDialog{
     let imgUrl = urls.photoUris[0]
     return imgUrl
   }
-  async copyImgToCache(photoImgPath: string) {
-    //
-    // 2.1 根据源地址获取文件的磁盘目录，通过openSync()来获得的内存地址
-    const file = fs.openSync(photoImgPath, fs.OpenMode.READ_ONLY)
-    let fileFD = file.fd
-    //2.2利用fs拷贝到目标地址
+  async copyImgToCache(photoImgPath: string): Promise<string[]> {
     //获取目标地址文件夹目录
     let destPath = getContext().cacheDir
     //随机生成一个文件名
@@ -130,7 +126,12 @@ export struct InfoSettingDialog{
     //组合成一个完整的目标文件路径
     let fullPath = destPath + '/' + fileName + '.' + ext
     console.log('fullPath: ', fullPath);
-    fs.copyFileSync(fileFD, fullPath)
+    const file: fileIo.File = await fileIo.open(photoImgPath, fileIo.OpenMode.READ_ONLY);
+    try {
+      await fileIo.copyFile(file.fd, fullPath);
+    } finally {
+      await fileIo.close(file);
+    }
     return [`file://${fullPath}`, fileName + '.' + ext]
   }
   async uploadInfo(){
